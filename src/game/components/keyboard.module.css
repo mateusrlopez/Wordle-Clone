@@ -1,0 +1,72 @@
+.keyboard {
+    display: grid;
+    grid-auto-rows: calc(var(--key-height) - var(--key-depth));
+    align-content: space-between;
+    min-height: var(--keyboard-height);
+}
+
+.row {
+    display: flex;
+    justify-content: center;
+    gap: var(--piece-depth);
+}
+
+button.key {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: var(--key-width);
+    height: var(--key-height);
+    border-bottom: var(--key-depth) solid var(--edge);
+    border-radius: var(--space);
+    background: var(--face);
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.key[data-wide] {
+    flex-grow: 1.7;
+    max-width: var(--wide-key-width);
+    font-size: var(--send-font);
+}
+
+.key[data-state='present'] {
+    transform: rotate(-10deg);
+}
+
+.key[data-state='absent'] {
+    box-shadow: inset 0 var(--key-depth) 0 var(--slot-shade);
+}
+
+.key:focus-visible {
+    z-index: 1;
+    box-shadow: 0 0 0 2px var(--slot-shade);
+}
+
+.key[aria-disabled] {
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .key:active:not([aria-disabled]) {
+        translate: 0 var(--key-depth);
+        border-bottom-color: transparent;
+        background-clip: padding-box;
+    }
+}
+
+@media (forced-colors: active) {
+    .keyboard button.key {
+        border: var(--mark-border, 1px solid) ButtonText;
+        outline-offset: 2px;
+    }
+
+    .keyboard button.key:not(:focus-visible) {
+        outline: none;
+    }
+}

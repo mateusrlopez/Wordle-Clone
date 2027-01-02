@@ -13,3 +13,12 @@ for (const notice of ['fserb-pt-br.txt', 'scowl.txt']) {
         expect(await response.body()).toEqual(expected);
     });
 }
+
+test('publishes the complete Bricolage Grotesque license (design Type and shape)', async ({
+    request,
+}) => {
+    const path = '/licenses/Bricolage-Grotesque-OFL.txt';
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(await response.body()).toEqual(await readFile(`public${path}`));
+});

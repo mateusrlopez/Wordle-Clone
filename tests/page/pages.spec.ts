@@ -12,17 +12,19 @@ const pages = [
     { path: '/', lang: 'en', title: 'Token' },
     { path: '/pt', lang: 'pt-BR', title: 'Token: a palavra do dia' },
     { path: '/en', lang: 'en', title: 'Token: the word of the day' },
+    { path: '/pt/examples', lang: 'pt-BR', title: 'Token: a palavra do dia' },
+    { path: '/en/examples', lang: 'en', title: 'Token: the word of the day' },
 ];
 
 for (const { path, lang, title } of pages) {
     test.describe(path, () => {
         test('opens in its language, with the headers and no error', async ({ page }) => {
             const errors: string[] = [];
+            const requests: string[] = [];
+            page.on('request', (request) => requests.push(request.url()));
             page.on('pageerror', (error) => errors.push(error.message));
             page.on('console', (message) => {
-                // The icon arrives with slice 06.
-                const missingIcon = message.location().url.endsWith('/favicon.ico');
-                if (message.type() === 'error' && !missingIcon) errors.push(message.text());
+                if (message.type() === 'error') errors.push(message.text());
             });
 
             const response = await page.goto(path, { waitUntil: 'networkidle' });
@@ -31,6 +33,16 @@ for (const { path, lang, title } of pages) {
             expect(response?.headers()).toMatchObject(headers);
             await expect(page.locator('html')).toHaveAttribute('lang', lang);
             await expect(page).toHaveTitle(title);
+            const origin = new URL(page.url()).origin;
+            expect(requests.filter((url) => new URL(url).origin !== origin)).toEqual([]);
+            const icon = page.locator('link[rel="icon"]');
+            await expect(icon).toHaveAttribute('href', '/favicon.svg');
+            const apple = page.locator('link[rel="apple-touch-icon"]');
+            await expect(apple).toHaveAttribute('sizes', '180x180');
+            for (const link of [icon, apple]) {
+                const asset = await link.getAttribute('href');
+                expect((await page.request.get(new URL(asset!, origin).href)).ok()).toBe(true);
+            }
             expect(errors).toEqual([]);
         });
 
@@ -58,10 +70,29 @@ test('/ links to each language', async ({ page }) => {
     }
 });
 
-for (const path of ['/pt', '/en']) {
-    test(`${path} shows nothing`, async ({ page }) => {
+for (const [path, current, later] of [
+    ['/pt', 'Tentativa 1 de 6, em andamento', 'Tentativa 2 de 6, vazia'],
+    ['/en', 'Attempt 1 of 6, in progress', 'Attempt 2 of 6, empty'],
+]) {
+    test(`${path} shows the opening board and disabled keyboard (AC-GAME-01)`, async ({ page }) => {
         await page.goto(path);
-
-        await expect(page.locator('body')).toHaveText('', { useInnerText: true });
+        await expect(page.getByRole('group', { name: current })).toHaveCount(1);
+        await expect(page.getByRole('group', { name: later })).toHaveCount(1);
+        await expect(page.locator('[data-state="current"]')).toHaveCount(5);
+        await expect(page.getByRole('group').locator('[data-surface]')).toHaveCount(30);
+        await expect(page.locator('button[aria-disabled="true"]')).toHaveCount(28);
     });
 }
+
+test('the examples are unlinked, unindexed, and available only in game languages', async ({
+    page,
+}) => {
+    expect((await page.goto('/fr/examples'))?.status()).toBe(404);
+    for (const path of ['/', '/pt', '/en', '/pt/examples', '/en/examples']) {
+        await page.goto(path);
+        await expect(page.locator('a[href$="/examples"]')).toHaveCount(0);
+        if (path.endsWith('/examples')) {
+            await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+        }
+    }
+});
