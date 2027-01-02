@@ -22,7 +22,7 @@ Risks to answer first:
 
 | # | Slice | Goal | Criteria | Depends on | Modules | Shared files owned | Status |
 |---|---|---|---|---|---|---|---|
-| 06 | Look | Colors, font, icon, header, board, pieces, keys, button and window exist as approved, in every state | - | 04 | `shared/`, `game/`, `i18n/`, `app/`, `play/` | `tests/`, `stryker.config.json`, `public/licenses/` | done ([spec](archive/specs/06-look.md), PR-LINK) |
+| 06 | Look | Colors, font, icon, header, board, pieces, keys, button and window exist as approved, in every state | - | 04 | `shared/`, `game/`, `i18n/`, `app/`, `play/` | `tests/`, `stryker.config.json`, `public/licenses/` | done ([spec](archive/specs/06-look.md), [PR 36](https://github.com/mateusrlopez/Token/pull/36)) |
 | 07 | First game | The word of the day is played from the first letter to the result, with both keyboards, in both addresses. Nothing is saved yet | AC-GAME-01, AC-GAME-02 (partial), AC-GAME-04, AC-GAME-05, AC-GAME-06 (partial), AC-GAME-07 (partial), AC-GAME-08, AC-GAME-10, AC-FAIR-01 (partial), AC-KEY-01, AC-KEY-02, AC-KEY-03 (partial), AC-LANG-05 (partial), AC-LANG-06 (partial) | 05, 06 | `play/`, `app/`, `game/`, `i18n/` | `tests/` | todo |
 | 08 | Motion | Reveal, refusal, win and keys move as designed, and nothing moves for who asked for it | - | 07 | `game/`, `play/`, `shared/` | `tests/` | todo |
 | 09 | Saving | The game survives a reload, and works when the browser does not save or the saved game is damaged | AC-GAME-09, AC-GAME-11, AC-GAME-12, AC-DAY-05 | 08 | `storage/`, `play/`, `i18n/`, `contract/`, `shared/`, `game/` | `tests/` | todo |
