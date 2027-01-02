@@ -36,7 +36,7 @@ for (const { path, lang, title } of pages) {
             const origin = new URL(page.url()).origin;
             expect(requests.filter((url) => new URL(url).origin !== origin)).toEqual([]);
             const icon = page.locator('link[rel="icon"]');
-            await expect(icon).toHaveAttribute('href', '/favicon.svg');
+            await expect(icon).toHaveAttribute('href', /^\/icon\.svg(?:\?|$)/);
             const apple = page.locator('link[rel="apple-touch-icon"]');
             await expect(apple).toHaveAttribute('sizes', '180x180');
             for (const link of [icon, apple]) {

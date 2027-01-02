@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    useEffect,
     useId,
     useImperativeHandle,
     useRef,
@@ -40,8 +41,23 @@ export function Dialog({
     const titleId = useId();
     const modal = useRef<HTMLDialogElement>(null);
     const content = useRef<HTMLDivElement>(null);
+    const inner = useRef<HTMLDivElement>(null);
     const opener = useRef<HTMLElement>(null);
     const backdropPress = useRef(false);
+
+    useEffect(() => {
+        const dialog = modal.current;
+        const body = content.current;
+        const children = inner.current;
+        if (!dialog || !body || !children) return;
+
+        const observer = new ResizeObserver(() => {
+            if (dialog.open) body.tabIndex = body.scrollHeight > body.clientHeight ? 0 : -1;
+        });
+        observer.observe(body);
+        observer.observe(children);
+        return () => observer.disconnect();
+    }, []);
 
     useImperativeHandle(
         ref,
@@ -56,7 +72,7 @@ export function Dialog({
                 dialog.showModal();
                 const scrolls = body.scrollHeight > body.clientHeight;
                 body.tabIndex = scrolls ? 0 : -1;
-                const first = initialFocus ?? (scrolls ? body : dialog.querySelector('button'));
+                const first = initialFocus ?? dialog.querySelector('button');
                 first?.focus({ preventScroll: true });
             },
         }),
@@ -96,7 +112,7 @@ export function Dialog({
                     ref={content}
                     role="region"
                     aria-labelledby={titleId}>
-                    {children}
+                    <div ref={inner}>{children}</div>
                 </div>
             </div>
         </dialog>

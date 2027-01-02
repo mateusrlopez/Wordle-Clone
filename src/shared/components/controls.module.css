@@ -8,6 +8,7 @@ button.main {
     color: var(--piece-text);
     box-shadow: 0 var(--piece-depth) 0 var(--piece-edge);
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .control {

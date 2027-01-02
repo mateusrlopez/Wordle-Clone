@@ -172,23 +172,32 @@ test('accented glyph boxes fit the tile at its minimum side (AC-LANG-05)', async
         .getByRole('img', { name: 'Á, em outra posição' })
         .first();
     for (const letter of ['Á', 'Ç']) {
-        // Exercise the second glyph with the same tile and font as the reference word.
-        await piece.evaluate((element, glyph) => {
-            element.textContent = glyph;
-        }, letter);
-        const metrics = await piece.evaluate((node) => {
+        const bounds = await piece.evaluate((node, glyph) => {
             const style = getComputedStyle(node);
-            const canvas = document.createElement('canvas');
-            const context = canvas.getContext('2d')!;
+            const context = document.createElement('canvas').getContext('2d')!;
             context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-            const measured = context.measureText(node.textContent!);
+            const ink = context.measureText(glyph);
+            const line = document.createElement('span');
+            const baseline = document.createElement('span');
+            baseline.style.display = 'inline-block';
+            line.append(glyph, baseline);
+            node.replaceChildren(line);
+            // Read the glyph and tile in their shared coordinate system before rotation.
+            node.style.transform = 'none';
+            const base = baseline.getBoundingClientRect();
+            const tile = node.getBoundingClientRect();
             return {
-                width: measured.actualBoundingBoxLeft + measured.actualBoundingBoxRight,
-                height: measured.actualBoundingBoxAscent + measured.actualBoundingBoxDescent,
+                top: base.top - ink.actualBoundingBoxAscent - tile.top,
+                bottom: tile.bottom - base.top - ink.actualBoundingBoxDescent,
+                left: base.left - ink.width - ink.actualBoundingBoxLeft - tile.left,
+                right: tile.right - base.left + ink.width - ink.actualBoundingBoxRight,
+                ratio: parseFloat(style.fontSize) / tile.height,
             };
-        });
-        expect(metrics.width).toBeLessThan(36);
-        expect(metrics.height).toBeLessThan(36);
+        }, letter);
+        expect(bounds.ratio).toBeCloseTo(0.56, 2);
+        for (const clearance of [bounds.top, bounds.bottom, bounds.left, bounds.right]) {
+            expect(clearance).toBeGreaterThanOrEqual(0);
+        }
     }
 });
 
@@ -205,10 +214,37 @@ test('forced colors distinguish the marks and the current row (design 10)', asyn
             'outline-style',
             border
         );
-        await expect(
-            page.getByRole('region', { name: markedName }).locator(`[data-state="${mark}"]`).first()
-        ).toHaveCSS('border-top-style', border);
+        const key = page
+            .getByRole('region', { name: markedName })
+            .locator(`[data-state="${mark}"]`)
+            .first();
+        await expect(key).toHaveCSS('border-top-style', border);
     }
+    const keys = page.getByRole('region', { name: markedName }).getByRole('button');
+    await keys.first().focus();
+    const seen = new Set<string>();
+    for (const key of await keys.all()) {
+        await expect(key).toBeFocused();
+        const mark = (await key.getAttribute('data-state'))!;
+        if (!seen.has(mark)) {
+            seen.add(mark);
+            await expect(key).toHaveCSS('outline-width', '3px');
+            await expect(key).toHaveCSS('outline-style', 'solid');
+            await expect(key).toHaveCSS(
+                'border-top-style',
+                { correct: 'double', present: 'dashed', absent: 'dotted', unused: 'solid' }[mark]!
+            );
+        }
+        await page.keyboard.press('Tab');
+    }
+    expect(seen.size).toBe(4);
+    const present = page
+        .getByRole('region', { name: markedName })
+        .locator('[data-state="present"]')
+        .first();
+    expect(await present.evaluate((node) => getComputedStyle(node, '::after').content)).toBe(
+        'none'
+    );
     await expect(firstPiece(page)).toHaveCSS('outline-style', 'solid');
     await expect(board.locator('[aria-hidden="true"]:not([data-state])').first()).toHaveCSS(
         'outline-style',
@@ -288,6 +324,59 @@ test('the main button and window reflow at 200% with user text spacing (design 9
     const close = await rect(dialog.getByRole('button', { name: 'Fechar' }));
     expect((await textRect(title)).right).toBeLessThan(close.x);
     const windowButton = dialog.getByRole('button', { name: label });
-    expect((await textRect(windowButton)).width).toBeLessThan((await rect(windowButton)).width);
+    const ink = await textRect(windowButton);
+    const buttonBox = await rect(windowButton);
+    const windowBox = await rect(dialog);
+    for (const box of [buttonBox, windowBox]) {
+        expect(ink.left).toBeGreaterThanOrEqual(box.x);
+        expect(ink.right).toBeLessThanOrEqual(box.x + box.width);
+        expect(ink.top).toBeGreaterThanOrEqual(box.y);
+        expect(ink.bottom).toBeLessThanOrEqual(box.y + box.height);
+    }
     expect((await overflow(page)).x).toBe(0);
+});
+
+test('the present key is straight with a dot and correct marks are engraved (design 5)', async ({
+    page,
+}) => {
+    await page.goto('/pt/examples');
+    const board = page.getByRole('region', { name: boardName });
+    const keyboard = page.getByRole('region', { name: markedName });
+    const present = keyboard.locator('[data-state="present"]').first();
+    await expect(present).toHaveCSS('transform', 'none');
+    await expect(board.locator('[data-state="present"]').first()).not.toHaveCSS(
+        'transform',
+        'none'
+    );
+    expect(
+        await present.evaluate((node) => {
+            const dot = getComputedStyle(node, '::after');
+            return [
+                dot.content,
+                dot.width,
+                dot.height,
+                dot.bottom,
+                dot.borderRadius,
+                dot.backgroundColor,
+            ];
+        })
+    ).toEqual(['""', '6px', '6px', '5px', '50%', 'rgb(64, 36, 0)']);
+    for (const region of [board, keyboard]) {
+        const correct = region.locator('[data-state="correct"]').first();
+        expect(
+            await correct.evaluate((node) => {
+                const outline = getComputedStyle(node, '::after');
+                return [
+                    outline.content,
+                    outline.borderTopWidth,
+                    outline.borderTopStyle,
+                    outline.top,
+                ];
+            })
+        ).toEqual(['""', '2px', 'solid', '3px']);
+    }
+    await expect(keyboard.locator('[data-state="absent"]').first()).toHaveCSS(
+        'background-clip',
+        'padding-box'
+    );
 });

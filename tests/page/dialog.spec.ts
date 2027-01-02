@@ -36,6 +36,58 @@ for (const [language, short, tall, close] of [
             }
         });
 
+        test('returns focus to a pointer opener that never took focus', async ({ page }) => {
+            const opener = page.getByRole('button', { name: short, exact: true });
+            const other = page.getByRole('button', { name: tall, exact: true });
+            await other.focus();
+            await opener.evaluate((button) => {
+                button.addEventListener('mousedown', (event) => event.preventDefault(), {
+                    once: true,
+                });
+            });
+            await opener.click();
+            const dialog = page.getByRole('dialog', { name: short });
+            await expect(dialog.getByRole('button', { name: close })).toBeFocused();
+            await page.keyboard.press('Escape');
+            await expect(opener).toBeFocused();
+        });
+
+        test('updates keyboard scrolling on viewport and content changes', async ({ page }) => {
+            await page.setViewportSize({ width: 1280, height: 2400 });
+            const { dialog } = await open(page, tall);
+            const content = dialog.getByRole('region', { name: tall });
+            const button = dialog.getByRole('button', { name: close });
+            await expect(content).toHaveAttribute('tabindex', '-1');
+
+            async function scrollWithKeys() {
+                await expect(content).toHaveAttribute('tabindex', '0');
+                await button.focus();
+                await page.keyboard.press('Tab');
+                await expect(content).toBeFocused();
+                await page.keyboard.press('PageDown');
+                await expect
+                    .poll(() => content.evaluate((node) => node.scrollTop))
+                    .toBeGreaterThan(0);
+            }
+
+            await page.setViewportSize({ width: 375, height: 667 });
+            await scrollWithKeys();
+            await page.setViewportSize({ width: 1280, height: 2400 });
+            await expect(content).toHaveAttribute('tabindex', '-1');
+
+            await content.evaluate((node) => {
+                const extra = document.createElement('div');
+                extra.textContent = 'Overflow '.repeat(1800);
+                node.firstElementChild!.append(extra);
+            });
+            await scrollWithKeys();
+            await content.evaluate((node) => node.firstElementChild!.lastElementChild!.remove());
+            await expect(content).toHaveAttribute('tabindex', '-1');
+            await button.focus();
+            await page.keyboard.press('Tab');
+            await expect(content).not.toBeFocused();
+        });
+
         test('either direction of a pointer gesture across the window edge leaves it open', async ({
             page,
         }) => {
@@ -70,6 +122,8 @@ for (const [language, short, tall, close] of [
                 expect(hasScroll).toBe(title === tall);
 
                 if (hasScroll) {
+                    await expect(closeButton).toBeFocused();
+                    await page.keyboard.press('Tab');
                     await expect(content).toBeFocused();
                     await expect(content).toHaveAccessibleName(title);
                     const scrollBefore = await page.evaluate(() => scrollY);
@@ -86,6 +140,8 @@ for (const [language, short, tall, close] of [
                     expect(await closeButton.boundingBox()).toEqual(headerBefore);
                 } else {
                     await expect(closeButton).toBeFocused();
+                    await page.keyboard.press('Tab');
+                    await expect(content).not.toBeFocused();
                 }
 
                 // The browser keeps the document behind an open modal out of the tab order.
