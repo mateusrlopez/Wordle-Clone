@@ -177,7 +177,7 @@ Every pull request runs all of these, and none enters with a failure:
 | Format, types, ESLint, build | Code, modules and smells |
 | Unit | Every `model/`, the function of the guess, the saved data |
 | Repeated code | jscpd, in code and styles. The texts and the lists of words stay out, and tests have a looser limit |
-| Mutation | Only the `model/` of `game/`, `daily/`, `stats/` and `words/`. Fails below 80%, and the pull request explains each change that no test noticed |
+| Mutation | Only the `model/` of `game/`, `daily/`, `stats/`, `words/` and `shared/`. Fails below 80%, and the pull request explains each change that no test noticed |
 | Browser, in Chromium, Firefox and WebKit | Whole games in both languages, keyboard, change of day, failures and saved data, at 320 px and at the width of a computer. The five sizes, the reduced motion, the larger text, the text spacing and the high contrast of the design are checked in each screen, in Chromium |
 | Accessibility | axe in every screen and state |
 | Weight | The limit of JavaScript |
