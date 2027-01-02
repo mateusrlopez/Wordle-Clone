@@ -1,0 +1,58 @@
+.surface {
+    --face: var(--piece);
+    --ink: var(--piece-text);
+    --edge: var(--piece-edge);
+}
+
+.surface[data-state='correct'] {
+    --face: var(--correct);
+    --ink: var(--correct-text);
+    --edge: var(--correct-edge);
+}
+
+.surface[data-state='present'] {
+    --face: var(--present);
+    --ink: var(--present-text);
+    --edge: var(--present-edge);
+}
+
+.surface[data-state='absent'] {
+    --face: var(--slot);
+    --ink: var(--text-soft);
+    --edge: transparent;
+    font-weight: 500;
+}
+
+.surface[data-state='correct']::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 2px solid var(--correct-text);
+    border-radius: 6px;
+    pointer-events: none;
+}
+
+@media (forced-colors: active) {
+    .surface[data-state] {
+        outline: var(--mark-border, 1px solid) CanvasText;
+        outline-offset: calc(-1 * var(--mark-inset, 1px));
+    }
+
+    .surface[data-state='correct'] {
+        --mark-border: 3px double;
+        --mark-inset: 3px;
+    }
+
+    .surface[data-state='present'] {
+        --mark-border: 2px dashed;
+        --mark-inset: 2px;
+    }
+
+    .surface[data-state='absent'] {
+        --mark-border: 1px dotted;
+    }
+
+    .surface[data-state='correct']::after {
+        content: none;
+    }
+}

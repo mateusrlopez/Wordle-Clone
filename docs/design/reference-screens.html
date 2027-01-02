@@ -68,7 +68,8 @@ position:relative;overflow:hidden;background:var(--table);color:var(--text);font
 .app .kr button:active{translate:0 3px;box-shadow:none}
 .app .kr button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--slot-shade)}
 .app .kr .c{background:var(--correct);color:var(--correct-text);box-shadow:0 3px 0 var(--correct-edge)}
-.app .kr .p{background:var(--present);color:var(--present-text);box-shadow:0 3px 0 var(--present-edge);transform:rotate(-10deg)}
+.app .kr .p{background:var(--present);color:var(--present-text);box-shadow:0 3px 0 var(--present-edge);transform:none}
+.app .kr .p::after{content:"";position:absolute;bottom:5px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--present-text)}
 .app .kr .a{background:var(--slot);color:var(--text-soft);box-shadow:inset 0 3px 0 var(--slot-shade);font-weight:500}
 .app .kr .wide{flex:1.7 1 0;max-width:70px;font-size:14px}
 .app[data-w="320"] .kr .wide{font-size:12px}

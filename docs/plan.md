@@ -22,7 +22,7 @@ Risks to answer first:
 
 | # | Slice | Goal | Criteria | Depends on | Modules | Shared files owned | Status |
 |---|---|---|---|---|---|---|---|
-| 06 | Look | Colors, font, icon, header, board, pieces, keys, button and window exist as approved, in every state | - | 04 | `shared/`, `game/`, `i18n/`, `app/` | `tests/`, `stryker.config.json` | todo |
+| 06 | Look | Colors, font, icon, header, board, pieces, keys, button and window exist as approved, in every state | - | 04 | `shared/`, `game/`, `i18n/`, `app/`, `play/` | `tests/`, `stryker.config.json`, `public/licenses/` | done ([spec](archive/specs/06-look.md), [PR 36](https://github.com/mateusrlopez/Token/pull/36)) |
 | 07 | First game | The word of the day is played from the first letter to the result, with both keyboards, in both addresses. Nothing is saved yet | AC-GAME-01, AC-GAME-02 (partial), AC-GAME-04, AC-GAME-05, AC-GAME-06 (partial), AC-GAME-07 (partial), AC-GAME-08, AC-GAME-10, AC-FAIR-01 (partial), AC-KEY-01, AC-KEY-02, AC-KEY-03 (partial), AC-LANG-05 (partial), AC-LANG-06 (partial) | 05, 06 | `play/`, `app/`, `game/`, `i18n/` | `tests/` | todo |
 | 08 | Motion | Reveal, refusal, win and keys move as designed, and nothing moves for who asked for it | - | 07 | `game/`, `play/`, `shared/` | `tests/` | todo |
 | 09 | Saving | The game survives a reload, and works when the browser does not save or the saved game is damaged | AC-GAME-09, AC-GAME-11, AC-GAME-12, AC-DAY-05 | 08 | `storage/`, `play/`, `i18n/`, `contract/`, `shared/`, `game/` | `tests/` | todo |
@@ -35,7 +35,7 @@ Risks to answer first:
 |---|---|---|---|---|---|---|---|
 | 12 | Statistics | Each finished game counts once, and the window shows the numbers, the streak and the bars | AC-STAT-01, AC-STAT-02 (partial), AC-STAT-03, AC-STAT-04, AC-STAT-05 | 11 | `stats/`, `storage/`, `play/`, `i18n/` | `tests/` | todo |
 | 13 | Sharing | The result is copied without any letter, or shown when it cannot be copied | AC-END-02, AC-END-03 | 12 | `share/`, `play/`, `i18n/`, `game/` | `tests/` | todo |
-| 14 | Help | The window explains the rules and the time of the new word | AC-HELP-01, AC-HELP-02 | 13 | `help/`, `play/`, `i18n/` | `tests/` | todo |
+| 14 | Help | The window explains the rules and the time of the new word | AC-HELP-01, AC-HELP-02 | 13 | `help/`, `play/`, `i18n/`, `app/` | `tests/` | todo |
 
 ## Phase 4: ready for everyone
 
@@ -47,6 +47,8 @@ Risks to answer first:
 | 18 | Publication | The checks by hand of the architecture pass on real devices and on Vercel, and the game counts as published | - | 15, 16, 17 | documents, and what the checks find | `vercel.json` | todo |
 
 Slices 03 and 04 can run at the same time, and so can 16 and any slice after 05. The others share a module, mostly `play/`, so they run one after another.
+
+Slice 06 makes a page of examples, `/pt/examples` and `/en/examples`, for what the game does not show yet. Each later slice removes from it what the game already shows, and slice 14 deletes what is left.
 
 Status: todo, doing, done (with the PR), dropped. Each slice changes only its modules, and a shared file passes to another slice only after the one that owns it is merged.
 

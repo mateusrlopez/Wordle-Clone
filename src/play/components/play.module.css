@@ -1,0 +1,124 @@
+.game,
+.examples {
+    --page-top: 4px;
+    --page-bottom: 10px;
+    --header-height: 48px;
+    --message-height: 36px;
+    --piece-gap: 6px;
+    --key-row-gap: 5px;
+    --board-frame: calc(2 * var(--space) + 5 * var(--piece-gap));
+    --keyboard-height: calc(3 * var(--key-height) + 2 * var(--key-row-gap));
+    --occupied: calc(
+        var(--page-top) + var(--page-bottom) + var(--header-height) + var(--message-height) +
+            var(--board-frame) + var(--keyboard-height)
+    );
+    --side: clamp(36px, (100svh - var(--occupied)) / 6, var(--side-limit));
+    width: min(100%, var(--game-width));
+    margin-inline: auto;
+    padding: var(--page-top) var(--space) var(--page-bottom);
+}
+
+.game,
+.playArea {
+    display: flex;
+    flex-direction: column;
+}
+
+.game {
+    min-height: 100svh;
+}
+
+.playArea {
+    flex: 1;
+}
+
+.header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: var(--header-height);
+    padding-left: var(--piece-gap);
+}
+
+.name {
+    display: flex;
+    align-items: center;
+    gap: var(--space);
+    margin: 0 auto 0 0;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.languages {
+    display: flex;
+}
+
+.languages a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.languages span {
+    padding: 3px 7px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.languages [aria-current] span {
+    color: var(--piece-text);
+    background: var(--piece);
+    box-shadow: 0 var(--key-depth) 0 var(--piece-edge);
+}
+
+.middle {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.message {
+    display: grid;
+    min-height: var(--message-height);
+    place-items: center;
+    font-size: var(--message-font);
+    font-weight: 700;
+    text-align: center;
+}
+
+.examples section {
+    display: grid;
+    justify-items: center;
+    gap: var(--space);
+    margin-block: 1.5rem;
+}
+
+.examples section > h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.examples .keyboardExample {
+    justify-items: stretch;
+    text-align: center;
+}
+
+.dialogBoards {
+    display: grid;
+    justify-items: center;
+    gap: var(--space);
+    padding-bottom: var(--space);
+}
+
+.dialogBoards > div {
+    --side: min(var(--side-limit), (100vw - 104px) / 5);
+}
+
+@media (forced-colors: active) {
+    .languages [aria-current] span {
+        border: 2px solid LinkText;
+    }
+}

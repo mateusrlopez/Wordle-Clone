@@ -1,0 +1,104 @@
+.token {
+    --table: #4a2338;
+    --board: #351626;
+    --slot: #260e1b;
+    --slot-shade: #1a0812;
+    --slot-next: #a67c92;
+    --text: #ffeede;
+    --text-soft: #dcb9c9;
+    --piece: var(--text);
+    --piece-text: var(--board);
+    --piece-edge: #c9a995;
+    --correct: #5fd0b4;
+    --correct-text: #0d3028;
+    --correct-edge: #2f8a75;
+    --present: #ffb84d;
+    --present-text: #402400;
+    --present-edge: #b87413;
+    --focus: #fff;
+
+    --control: 44px;
+    --space: 8px;
+    --panel-radius: 16px;
+    --piece-depth: 4px;
+    --key-depth: 3px;
+    --game-width: 480px;
+    --side-limit: 42px;
+    --key-height: 48px;
+    --key-width: var(--control);
+    --wide-key-width: 70px;
+    --send-font: 12px;
+    --message-font: 0.9375rem;
+
+    color-scheme: dark;
+    margin: 0;
+    background: var(--table);
+    color: var(--text);
+    font:
+        500 1rem / 1.45 var(--token-font),
+        sans-serif;
+    text-size-adjust: none;
+}
+
+@media (min-width: 360px) {
+    .token {
+        --side-limit: 48px;
+        --key-height: 52px;
+        --send-font: 14px;
+        --message-font: 1rem;
+    }
+}
+
+@media (min-width: 600px) {
+    .token {
+        --side-limit: 64px;
+        --key-height: 56px;
+    }
+}
+
+@media (min-width: 600px) and (min-height: 1000px) {
+    .token {
+        --game-width: 600px;
+        --side-limit: 72px;
+        --key-height: 64px;
+        --key-width: 56px;
+        --wide-key-width: 88px;
+    }
+}
+
+@media (height < 500px) {
+    .token {
+        --side-limit: 36px;
+        --key-height: 48px;
+    }
+}
+
+.token *,
+.token *::before,
+.token *::after {
+    box-sizing: border-box;
+}
+
+.token button,
+.token a {
+    touch-action: manipulation;
+    user-select: none;
+}
+
+.token button {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.token :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.token:has(dialog[open]) {
+    overflow: hidden;
+}

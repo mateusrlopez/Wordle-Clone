@@ -1,0 +1,41 @@
+.board {
+    padding: var(--space);
+    display: grid;
+    gap: var(--piece-gap);
+    background: var(--board);
+    border-radius: var(--panel-radius);
+}
+
+.attempt {
+    display: grid;
+    grid-auto-flow: column;
+    gap: var(--piece-gap);
+}
+
+.piece {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--side);
+    height: var(--side);
+    border-radius: 9px;
+    background: var(--slot);
+    color: var(--ink);
+    box-shadow: inset 0 var(--key-depth) 0 var(--slot-shade);
+    font-size: calc(var(--side) * 0.56);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.piece[data-state='current'] {
+    box-shadow: inset 0 0 0 1.5px var(--slot-next);
+}
+
+.piece:is([data-state='typed'], [data-state='correct'], [data-state='present']) {
+    background: var(--face);
+    box-shadow: 0 var(--piece-depth) 0 var(--edge);
+}
+
+.piece[data-state='present'] {
+    transform: rotate(-9deg) scale(0.92);
+}
